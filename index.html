@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GE Alchemist | OSRS Flip Advisor</title>
+    <meta
+      name="description"
+      content="Live OSRS Grand Exchange flip advisor with tax-adjusted margins, ROI, and hourly volume."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+
+    <main class="shell">
+      <section class="hero card">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot"></span>
+            Live GE flip advisor
+          </div>
+          <h1>Ask for the best OSRS flips, using live market data.</h1>
+          <p class="lede">
+            Ask OSRS merching questions, check specific items, compare flips,
+            or request live opportunities. The advisor pulls the latest mapping,
+            price, and 1h volume feeds, then returns tax-adjusted profit, ROI,
+            and turnover.
+          </p>
+          <div class="chips">
+            <span>Safe flips</span>
+            <span>Bulk churn</span>
+            <span>High ROI</span>
+            <span>Item checks</span>
+            <span>Merch strategy</span>
+          </div>
+        </div>
+
+        <aside class="stats">
+          <div class="stat">
+            <span class="stat-label">Tax model</span>
+            <strong>Profit = High Price - GE Tax - Low Price</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Data source</span>
+            <strong>prices.runescape.wiki</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Refresh cadence</span>
+            <strong>On demand + live reload</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section class="workspace">
+        <div class="panel card prompt-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Ask the merchant</h2>
+              <p>Ask about items, tax, ROI, volume, buy limits, strategy, comparisons, or live flips.</p>
+            </div>
+            <button id="refreshBtn" class="ghost-btn" type="button">Refresh live data</button>
+          </div>
+
+          <label class="prompt-label" for="promptInput">What kind of flip are you after?</label>
+          <textarea
+            id="promptInput"
+            class="prompt-input"
+            rows="4"
+            placeholder="e.g. Should I flip Elysian spirit shield, what is ROI, or give me risky high-end flips"
+          ></textarea>
+
+          <div class="controls">
+            <button class="mode-btn active" data-mode="safe" type="button">Safe</button>
+            <button class="mode-btn" data-mode="bulk" type="button">Bulk</button>
+            <button class="mode-btn" data-mode="roi" type="button">ROI</button>
+            <button class="mode-btn" data-mode="budget" type="button">Low budget</button>
+            <button class="mode-btn" data-mode="capital" type="button">High capital</button>
+            <button class="mode-btn" data-mode="speculative" type="button">Volatile</button>
+          </div>
+
+          <div class="advanced-controls" aria-label="Advanced filters">
+            <label>
+              Cash stack
+              <input id="cashStackInput" type="text" placeholder="e.g. 10m, 250m, 1b" />
+            </label>
+            <label>
+              Min volume/h
+              <input id="minVolumeInput" type="number" min="0" step="1" placeholder="e.g. 1000" />
+            </label>
+            <label>
+              Min ROI %
+              <input id="minRoiInput" type="number" min="0" step="0.1" placeholder="e.g. 2" />
+            </label>
+            <label>
+              Max buy
+              <input id="maxBuyInput" type="text" placeholder="e.g. 5m" />
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="askBtn" class="primary-btn" type="button">Send</button>
+            <div id="status" class="status">Loading live GE feeds...</div>
+          </div>
+
+          <div class="note">
+            Only items present in the live GE feeds are shown. Tax is included in
+            every profit calculation.
+          </div>
+        </div>
+
+        <div class="panel card summary-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Market pulse</h2>
+              <p id="marketBlurb">Waiting on live data.</p>
+            </div>
+          </div>
+
+          <div class="pulse-grid">
+            <div class="pulse">
+              <span>Top pick</span>
+              <strong id="topPick">-</strong>
+            </div>
+            <div class="pulse">
+              <span>Best margin</span>
+              <strong id="bestMargin">-</strong>
+            </div>
+            <div class="pulse">
+              <span>Best turnover</span>
+              <strong id="bestVolume">-</strong>
+            </div>
+          </div>
+
+          <div id="chatLog" class="chat-log">
+            <div class="chat-empty">Ask for safe flips, bulk merch, or high ROI targets.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel card results-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Best flips</h2>
+            <p id="resultsMeta">Live recommendations ranked by your prompt.</p>
+          </div>
+        </div>
+        <div id="allocation" class="allocation"></div>
+        <div id="results" class="results"></div>
+      </section>
+
+      <section class="panel card watchlist-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Watchlist</h2>
+            <p id="watchlistMeta">Track specific items without adding them to chat.</p>
+          </div>
+        </div>
+        <div class="watchlist-controls">
+          <input id="watchlistInput" type="text" placeholder="elysian, tbow, shadow" />
+          <button id="watchlistBtn" class="ghost-btn" type="button">Update watchlist</button>
+        </div>
+        <div id="watchlistResults" class="results watchlist-results"></div>
+      </section>
+    </main>
+
+    <template id="resultTemplate">
+      <article class="result-card">
+        <div class="result-top">
+          <img class="item-icon" alt="" />
+          <div>
+            <h3 class="item-name"></h3>
+            <p class="item-meta"></p>
+          </div>
+          <span class="badge"></span>
+        </div>
+        <div class="result-grid">
+          <div>
+            <span>Buy</span>
+            <strong class="buy-price"></strong>
+          </div>
+          <div>
+            <span>Sell</span>
+            <strong class="sell-price"></strong>
+          </div>
+          <div>
+            <span>Profit/item</span>
+            <strong class="profit"></strong>
+          </div>
+          <div>
+            <span>ROI</span>
+            <strong class="roi"></strong>
+          </div>
+          <div>
+            <span>1h volume</span>
+            <strong class="volume"></strong>
+          </div>
+          <div>
+            <span>GE limit</span>
+            <strong class="limit"></strong>
+          </div>
+          <div>
+            <span>Profit/limit</span>
+            <strong class="profit-limit"></strong>
+          </div>
+          <div>
+            <span>Risk</span>
+            <strong class="risk"></strong>
+          </div>
+          <div>
+            <span>Type</span>
+            <strong class="flip-type"></strong>
+          </div>
+          <div>
+            <span>Verdict</span>
+            <strong class="verdict"></strong>
+          </div>
+          <div>
+            <span>Trend</span>
+            <strong class="trend"></strong>
+          </div>
+          <div>
+            <span>Tax</span>
+            <strong class="tax"></strong>
+          </div>
+          <div>
+            <span>Net sell</span>
+            <strong class="net-sell"></strong>
+          </div>
+          <div>
+            <span>Confidence</span>
+            <strong class="confidence"></strong>
+          </div>
+          <div>
+            <span>Fill speed</span>
+            <strong class="fill-speed"></strong>
+          </div>
+          <div>
+            <span>Test offer</span>
+            <strong class="test-qty"></strong>
+          </div>
+        </div>
+        <p class="reason"></p>
+        <p class="warnings"></p>
+        <button class="details-toggle ghost-btn" type="button">Show details</button>
+        <div class="details-panel" hidden>
+          <div class="detail-grid">
+            <div>
+              <span>Tax rule</span>
+              <strong class="tax-mode"></strong>
+            </div>
+            <div>
+              <span>Raw spread</span>
+              <strong class="spread-pct"></strong>
+            </div>
+            <div>
+              <span>Confidence score</span>
+              <strong class="confidence-score"></strong>
+            </div>
+            <div>
+              <span>Formula</span>
+              <strong class="formula"></strong>
+            </div>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

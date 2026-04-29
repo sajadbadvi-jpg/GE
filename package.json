@@ -1,0 +1,11 @@
+{
+  "name": "ge-alchemist",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Live OSRS Grand Exchange flip advisor website",
+  "scripts": {
+    "start": "node server.js",
+    "fresh": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fresh-server.ps1",
+    "test:regression": "node tests/regression.js"
+  }
+}
